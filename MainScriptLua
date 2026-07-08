@@ -1,0 +1,43 @@
+local RunService = game:GetService("RunService")
+local CustomSelectWeld = {}
+CustomSelectWeld.__index = CustomSelectWeld
+
+function CustomSelectWeld.new(mainPart: BasePart)
+	local self = setmetatable({}, CustomSelectWeld)
+	self.MainPart = mainPart
+	self.WeldedItems = {}
+
+	self.Connection = RunService.Heartbeat:Connect(function()
+		if self.MainPart then
+			for part, offset in pairs(self.WeldedItems) do
+				if part and part.Parent then
+					part.CFrame = self.MainPart.CFrame * offset
+				end
+			end
+		end
+	end)
+
+	return self
+end
+
+function CustomSelectWeld:add(newPart: BasePart)
+	if not newPart or not self.MainPart then return end
+
+	newPart.Anchored = true
+
+	local calculatedOffset = self.MainPart.CFrame:Inverse() * newPart.CFrame
+	self.WeldedItems[newPart] = calculatedOffset
+end
+
+local attachment1 = workspace:FindFirstChild("Target01")
+local attachment2 = workspace:FindFirstChild("Target02")
+
+if attachment1 and attachment2 and attachment1:IsA("BasePart") and attachment2:IsA("BasePart") then
+
+	local mySelectSystem = CustomSelectWeld.new(attachment1)
+
+	mySelectSystem:add(attachment2)
+	print("Successfully-Executed-Weld")
+else
+	warn("Error: Failed-to-attach-Target")
+end
